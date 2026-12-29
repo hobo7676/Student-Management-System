@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);const KEY='student-manager-records-v1';let students=load();
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return []}}
-function persist(){localStorage.setItem(KEY,JSON.stringify(students));render()}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(students));render()}catch(error){console.error('Could not save student records',error);alert('Your changes could not be saved. Check available browser storage and try again.');students=load();render()}}
 function grade(m){return m>=90?'A+':m>=80?'A':m>=70?'B':m>=60?'C':m>=50?'D':'F'}
 function csvCell(value){const text=String(value??'');return '"'+(/^[=+\-@\t\r]/.test(text)?"'"+text:text).replace(/"/g,'""')+'"'}\nfunction escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('studentForm').addEventListener('submit',e=>{e.preventDefault();const id=$('editId').value;const record={id:id||crypto.randomUUID(),name:$('name').value.trim(),roll:$('roll').value.trim(),course:$('course').value.trim(),marks:Number($('marks').value)};if(!record.name||!record.roll||!record.course||!Number.isFinite(record.marks)||record.marks<0||record.marks>100)return alert('Please enter valid details and marks between 0 and 100.');if(students.some(s=>s.roll.toLowerCase()===record.roll.toLowerCase()&&s.id!==id))return alert('That roll number already exists.');if(id)students=students.map(s=>s.id===id?record:s);else students.push(record);resetForm();persist()});
